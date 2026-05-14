@@ -1,6 +1,6 @@
 # demo-ntier-order-app
 
-Aplicación de ejemplo para el blog **¿Qué es N-Tier Architecture?**.
+Aplicación de ejemplo para el blog **N-Tier Architecture: en Java aprendimos que distribuir una app no es lo mismo que desacoplarla**.
 
 Una API REST sencilla de órdenes (`/api/orders`) construida con Spring
 Boot y dividida en tres tiers lógicos en el mismo JAR, más una **data
