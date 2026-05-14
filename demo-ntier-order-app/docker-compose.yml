@@ -1,0 +1,43 @@
+version: "3.8"
+
+# Diagrama operativo de la demo N-Tier:
+#
+#   ┌──────────────┐      ┌────────────────────────┐      ┌──────────────┐
+#   │  Presentation│ HTTP │  Business (Spring App) │ JDBC │  PostgreSQL  │
+#   │  (cliente /  │ ───▶ │  Presentation + Business│ ───▶ │  (Data tier) │
+#   │   Postman)   │      │  tiers en el mismo JAR │      │              │
+#   └──────────────┘      └────────────────────────┘      └──────────────┘
+#
+# La presentación y el negocio viven en el mismo proceso Java (típico de
+# muchos despliegues N-Tier reales). La base de datos sí está en otro host
+# (otro container), separada físicamente — ese es el punto del estilo:
+# tiers separados físicamente, no necesariamente desacoplados lógicamente.
+
+services:
+  db:
+    image: postgres:15
+    container_name: ntier-db
+    environment:
+      POSTGRES_DB: ordersdb
+      POSTGRES_USER: orders_user
+      POSTGRES_PASSWORD: orders_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - ntier-db-data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    container_name: ntier-app
+    depends_on:
+      - db
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/ordersdb
+      SPRING_DATASOURCE_USERNAME: orders_user
+      SPRING_DATASOURCE_PASSWORD: orders_pass
+    ports:
+      - "8080:8080"
+
+volumes:
+  ntier-db-data:
